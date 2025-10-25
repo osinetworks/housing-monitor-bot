@@ -1,0 +1,27 @@
+# Credentials
+credentials.json
+*.env
+.env.*
+config.local.json
+
+# n8n
+.n8n/
+node_modules/
+npm-debug.log*
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Personal data
+data/
+backups/
+*.db
+*.sqlite

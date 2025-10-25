@@ -1,0 +1,928 @@
+{
+  "name": "Housing Monitor Bot",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "id": "e0637ea4-f02e-4269-9b03-f844aa7f07e2",
+      "name": "Telegram Commands",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        736,
+        800
+      ],
+      "webhookId": "telegram-webhook-id",
+      "credentials": {
+        "telegramApi": {
+          "id": "YOUR_TELEGRAM_CREDENTIAL_ID",
+          "name": "YOUR_TELEGRAM_BOT_NAME"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get message and chat ID\nconst message = $input.item.json.message;\nconst chatId = message.chat.id;\nconst text = (message.text || '').trim().toLowerCase();\nconst username = message.from.username || message.from.first_name || 'User';\nconst lastname = message.from.lastname || message.from.last_name || 'User';\n\nconsole.log('Received command:', text, 'from chat:', chatId);\n\n// Determine command\nlet command = 'unknown';\nif (text === '/subscribe' || text === '/start') {\n  command = 'subscribe';\n} else if (text === '/unsubscribe' || text === '/stop') {\n  command = 'unsubscribe';\n} else if (text === '/status') {\n  command = 'status';\n}\n\nreturn {\n  json: {\n    command: command,\n    chatId: chatId,\n    username: username,\n    lastname: lastname,\n    originalText: text\n  }\n};"
+      },
+      "id": "703fb570-4509-4bd7-8029-33e6cda5331a",
+      "name": "Parse Command",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        992,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.command }}",
+                    "rightValue": "subscribe",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "935fddf0-1c27-489a-afea-a930416f35c9"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "d44cfaa2-bde9-43b3-9ecb-c97806d75a50",
+                    "leftValue": "={{ $json.command }}",
+                    "rightValue": "start",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "862f65bf-283e-429b-b6be-49fc84457408",
+      "name": "Subscribe?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [
+        1232,
+        576
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.command }}",
+                    "rightValue": "unsubscribe",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "5dd711b4-b19c-4318-8223-e905af7feb99"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "ce922ac3-4cfc-443a-bf0e-60459546c6f5",
+                    "leftValue": "={{ $json.command }}",
+                    "rightValue": "stop",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "42b37550-b9af-4a49-9cc5-31e8b205d105",
+      "name": "Unsubscribe?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [
+        1232,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.command }}",
+                    "rightValue": "=status",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "572b1b06-6a1f-4367-b1e8-322b584b5cfb"
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "52441d4c-16df-4236-9a5d-a254f730bfe5",
+      "name": "Status?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [
+        1232,
+        992
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const chatId = String($input.item.json.chatId);\n\nconst records = Array.isArray($input.item.json.data) ? $input.item.json.data : [$input.item.json];\n\nconst userRecord = records.find(r => String(r.chatId) === chatId);\n\nif (!userRecord) {\n    return { json: { message: 'User not found', chatId } };\n}\n\nreturn {\n  json: {\n    success: true,\n    message: '✅ Successfully subscribed!',\n    chatId: chatId,\n    status: userRecord.status\n  }\n};"
+      },
+      "id": "722bf76d-30e8-4156-a83e-bd45f691f4a5",
+      "name": "Add Subscriber",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1888,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const chatId = String($input.item.json.chatId);\n\nconst records = Array.isArray($input.item.json.data) ? $input.item.json.data : [$input.item.json];\n\nconst userRecord = records.find(r => String(r.chatId) === chatId);\n\nif (!userRecord) {\n    return { json: { message: 'User not found', chatId } };\n}\n\nreturn {\n  json: {\n    success: true,\n    message: '🚫 Successfully unsubscribed!',\n    chatId: chatId,\n    status: userRecord.status\n  }\n};"
+      },
+      "id": "3863ef6f-6419-4257-a4ad-7645712bf067",
+      "name": "Remove Subscriber",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1888,
+        784
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const chatId = String($input.item.json.chatId);\n\nconst records = Array.isArray($input.item.json.data)\n  ? $input.item.json.data\n  : [$input.item.json];\n\nconst userRecord = records.find(r => String(r.chatId) === chatId);\n\nif (!userRecord) {\n  return {\n    json: {\n      chatId,\n      message: '❌ User not found or never subscribed.'\n    }\n  };\n}\n\nlet status_msg = '❓ Unknown';\n\nif (userRecord.status === 'subscribe') {\n  status_msg = '✅ Subscribed';\n} else if (userRecord.status === 'unsubscribe') {\n  status_msg = '🚫 Unsubscribed';\n}\n\nreturn {\n  json: {\n    chatId,\n    message: `📊 Your status: ${status_msg}`,\n    rawStatus: userRecord.status\n  }\n};"
+      },
+      "id": "07dcea6a-cc5c-4caa-9418-3358c3e37861",
+      "name": "Get Status",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1888,
+        992
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chatId }}",
+        "text": "={{ $json.message }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "bcd541f5-38ba-43fa-a81d-98f292ea1f65",
+      "name": "Send Response",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2160,
+        784
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "YOUR_TELEGRAM_CREDENTIAL_ID",
+          "name": "YOUR_TELEGRAM_BOT_NAME"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "seconds",
+              "secondsInterval": 5
+            }
+          ]
+        }
+      },
+      "id": "bb3767fb-b666-4eb0-b788-a89c7f1e1ca1",
+      "name": "Every 5 Seconds",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        784,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://YOUR-API-ENDPOINT.com/api/v1/listings",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "0d969a59-11e0-4ee9-bc58-0025c1bba3a0",
+      "name": "Fetch API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1008,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get all listings from API\nconst listings = $input.item.json.data || [];\n\nconsole.log('Total listings:', listings.length);\n\n// CONFIGURE: Set your search parameters here\nconst SEARCH_STREET = 'your-street-name'.toLowerCase();\nconst SEARCH_CITY = 'your-city-name'.toLowerCase();\n\n// Search for matching listings - CASE INSENSITIVE\nconst matches = listings.filter(listing => {\n  const street = String(listing.street || '').trim().toLowerCase();\n  const city = String(listing.gemeenteGeoLocatieNaam || listing.city || '').trim().toLowerCase();\n  \n  const hasStreet = street.includes(SEARCH_STREET);\n  const hasCity = city.includes(SEARCH_CITY);\n  \n  if (hasStreet || hasCity) {\n    console.log('Partial match:', {\n      ID: listing.ID,\n      street: street,\n      hasStreet: hasStreet,\n      city: city,\n      hasCity: hasCity\n    });\n  }\n  \n  return hasStreet && hasCity;\n});\n\nconsole.log('Matches found:', matches.length);\n\n// Return all matches\nif (matches.length > 0) {\n  return matches.map(listing => ({\n    json: {\n      found: true,\n      id: listing.ID,\n      gemeenteGeoLocatieNaam: listing.gemeenteGeoLocatieNaam || listing.city,\n      street: listing.street,\n      houseNumber: listing.houseNumber,\n      houseNumberAddition: listing.houseNumberAddition || '',\n      publicationDate: listing.publicationDate,\n      closingDate: listing.closingDate,\n      availableFromDate: listing.availableFromDate,\n      totalRent: listing.totalRent,\n      urlKey: listing.urlKey,\n      url: `https://YOUR-WEBSITE.com/property/${listing.urlKey}`\n    }\n  }));\n} else {\n  return [{ json: { found: false, id: null } }];\n}"
+      },
+      "id": "fddd73a5-5ba1-49be-ae98-fad45e8b4d80",
+      "name": "Search Listings",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1184,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "6e9e8d2d-45ff-44c8-8f98-4fe0609547d5",
+              "leftValue": "={{ $json.found }}",
+              "rightValue": "=true",
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {
+          "ignoreCase": true
+        }
+      },
+      "id": "1eb31c96-2c34-4e91-b2de-385c53c03f54",
+      "name": "Found?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1392,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get inserted records from database\nconst insertedRecords = $input.all();\n\nconsole.log('==================================================');\nconsole.log('📋 Inserted records:', insertedRecords.length);\n\n// Get original listing details from Check_If_New node\nconst originalListings = $('Check_If_New').all();\n\nconsole.log('📦 Original listings from Check_If_New:', originalListings.length);\n\n// Get inserted listing IDs\nconst insertedIds = insertedRecords.map(r => Number(r.json.listingId));\nconsole.log('💾 Inserted IDs:', insertedIds);\n\n// Filter only the listings that were successfully inserted\nconst listingsToNotify = originalListings.filter(listing => {\n  const id = Number(listing.json.id);\n  const wasInserted = insertedIds.includes(id);\n  \n  console.log(`  ID ${id}: ${wasInserted ? '✅ Will notify' : '❌ Skip'}`);\n  \n  return wasInserted;\n});\n\nconsole.log('');\nconsole.log('📢 Total listings to notify:', listingsToNotify.length);\nconsole.log('==================================================');\n\nif (listingsToNotify.length === 0) {\n  console.log('⭕ No listings to notify - stopping');\n  return [];\n}\n\n// Prepare message format for each listing\nreturn listingsToNotify.map(listing => ({\n  json: {\n    listingId: listing.json.id,\n    gemeenteGeoLocatieNaam: listing.json.gemeenteGeoLocatieNaam,\n    street: listing.json.street,\n    houseNumber: listing.json.houseNumber,\n    houseNumberAddition: listing.json.houseNumberAddition || '',\n    publicationDate: listing.json.publicationDate,\n    closingDate: listing.json.closingDate,\n    availableFromDate: listing.json.availableFromDate,\n    totalRent: listing.json.totalRent,\n    url: listing.json.url\n  }\n}));"
+      },
+      "id": "34205913-10d0-401c-9b8d-1771daf947ce",
+      "name": "Prepare for Subscribers",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2560,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chatId }}",
+        "text": "=🏠 *NEW LISTING ALERT!* 🎉\n\n📍 City: {{ $json.gemeenteGeoLocatieNaam }}\n🏘️ Street: {{ $json.street }}\n🏠 House Number: {{ $json.houseNumber }}{{ $json.houseNumberAddition }}\n\n📅 Publication Date: {{ DateTime.fromISO($json.publicationDate).toFormat('dd.MM.yyyy HH:mm:ss') }}\n⏰ Closing Date: {{ DateTime.fromISO($json.closingDate).toFormat('dd.MM.yyyy HH:mm:ss') }}\n✅ Available From: {{ DateTime.fromISO($json.availableFromDate).toFormat('dd.MM.yyyy HH:mm:ss') }}\n\n💰 Rent: €{{ $json.totalRent }}\n\n🔗 {{ $json.url }}\n\n⏱️ Found at: {{ $now.toFormat('dd.MM.yyyy HH:mm:ss') }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "Markdown"
+        }
+      },
+      "id": "5bdad785-4edb-440b-ab1e-8e48b7c475cd",
+      "name": "Send to Subscribers",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3232,
+        160
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "YOUR_TELEGRAM_CREDENTIAL_ID",
+          "name": "YOUR_TELEGRAM_BOT_NAME"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "YOUR_SUBSCRIBERS_TABLE_ID",
+          "mode": "id"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "chatId",
+              "keyValue": "={{ $json.chatId }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "chatId": "={{ $json.chatId }}",
+            "status": "={{ $json.command }}"
+          },
+          "schema": [
+            {
+              "id": "chatId",
+              "displayName": "chatId",
+              "type": "number"
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        1568,
+        560
+      ],
+      "id": "9b4c22d4-1562-44c9-b01a-961780a3dc7f",
+      "name": "Update DB --> Subscribe"
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "YOUR_SUBSCRIBERS_TABLE_ID",
+          "mode": "id"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "chatId",
+              "keyValue": "={{ $json.chatId }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "chatId": "={{ $json.chatId }}",
+            "status": "={{ $json.command }}"
+          },
+          "schema": [
+            {
+              "id": "chatId",
+              "displayName": "chatId",
+              "type": "number"
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        1568,
+        784
+      ],
+      "id": "b74c361d-7e71-4f08-9e05-c5f37aebdd08",
+      "name": "Update DB --> Unsubscribe"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "YOUR_SUBSCRIBERS_TABLE_ID",
+          "mode": "id"
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        1568,
+        992
+      ],
+      "id": "6c1f88f9-db9c-40c9-815d-25fae2f6e7e2",
+      "name": "Get Current Status"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get database records from input\nconst dbRecords = $input.all();\n\n// Get API listings from Found? node\nconst apiListings = $('Found?').all();\n\nconsole.log('==================================================');\nconsole.log('🔍 Checking listings against database');\nconsole.log('📡 API listings:', apiListings.length);\nconsole.log('💾 DB records received:', dbRecords.length);\n\n// Extract listing IDs from database records\nlet dbListingIds = [];\n\ndbRecords.forEach((record, idx) => {\n  console.log(`DB Record ${idx}:`, JSON.stringify(record.json));\n  \n  const listingId = Number(record.json.listingId);\n  if (listingId && !isNaN(listingId)) {\n    dbListingIds.push(listingId);\n  }\n});\n\nconsole.log('💾 Database has', dbListingIds.length, 'unique IDs:', dbListingIds);\n\n// Check each API listing\nconst checkedListings = apiListings.map(listing => {\n  const listingId = Number(listing.json.id);\n  const existsInDb = dbListingIds.includes(listingId);\n  \n  console.log(`  📋 Checking ID ${listingId}:`);\n  console.log(`     - Exists in DB? ${existsInDb ? 'YES ❌' : 'NO ✅'}`);\n  console.log(`     - isNew: ${!existsInDb}`);\n  \n  return {\n    json: {\n      ...listing.json,\n      isNew: !existsInDb\n    }\n  };\n});\n\nconst newCount = checkedListings.filter(l => l.json.isNew).length;\nconst existingCount = checkedListings.filter(l => !l.json.isNew).length;\n\nconsole.log('');\nconsole.log('📊 SUMMARY:');\nconsole.log('   ✅ New listings:', newCount);\nconsole.log('   ❌ Already in DB:', existingCount);\nconsole.log('==================================================');\n\nreturn checkedListings;"
+      },
+      "id": "30325693-99f8-43d5-a3f9-dfae7c45ebeb",
+      "name": "Check_If_New",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1840,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "820d5d08-ab4a-4bb9-968c-90187661c20d",
+              "leftValue": "={{ $json.isNew }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "edd3ec5e-f44c-4da5-8afd-3da7f231dcf7",
+      "name": "Is_New?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        2064,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "YOUR_NOTIFIED_LISTINGS_TABLE_ID",
+          "mode": "id"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "listingId": "={{ $json.id }}",
+            "notifiedAt": "={{ $json.publicationDate }}"
+          },
+          "schema": [
+            {
+              "id": "listingId",
+              "displayName": "listingId",
+              "type": "number"
+            },
+            {
+              "id": "notifiedAt",
+              "displayName": "notifiedAt",
+              "type": "dateTime"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        2320,
+        160
+      ],
+      "id": "dd926f39-c7e2-455b-b487-48d925377592",
+      "name": "Insert_NewId_to_DB",
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "YOUR_NOTIFIED_LISTINGS_TABLE_ID",
+          "mode": "id"
+        },
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        1632,
+        176
+      ],
+      "id": "01bb1d2b-b0bd-4797-afc7-263513ec41d9",
+      "name": "Get Current Notified List"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "YOUR_SUBSCRIBERS_TABLE_ID",
+          "mode": "id"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "status",
+              "keyValue": "subscribe"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        2768,
+        160
+      ],
+      "id": "8e4b9a49-a23a-4459-a717-2104c3f89a1e",
+      "name": "Get All Subscribers"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get subscribers from input\nconst subscribers = $input.all();\n\n// Get listing data from Prepare for Subscribers node\nconst listingsData = $('Prepare for Subscribers').all();\n\nconsole.log('==================================================');\nconsole.log('👥 Total subscribers:', subscribers.length);\nconsole.log('📋 Total listings:', listingsData.length);\n\nif (subscribers.length === 0) {\n  console.log('⚠️ No subscribers found - stopping');\n  return [];\n}\n\nif (listingsData.length === 0) {\n  console.log('⚠️ No listings found - stopping');\n  return [];\n}\n\n// Prepare messages for each listing to all subscribers\nconst messages = [];\n\nlistingsData.forEach(listing => {\n  console.log(`📢 Preparing messages for listing ${listing.json.listingId}`);\n  \n  subscribers.forEach(sub => {\n    messages.push({\n      json: {\n        // Subscriber info\n        chatId: sub.json.chatId,\n
+        // Listing info
+        listingId: listing.json.listingId,
+        gemeenteGeoLocatieNaam: listing.json.gemeenteGeoLocatieNaam,
+        street: listing.json.street,
+        houseNumber: listing.json.houseNumber,
+        houseNumberAddition: listing.json.houseNumberAddition,
+        publicationDate: listing.json.publicationDate,
+        closingDate: listing.json.closingDate,
+        availableFromDate: listing.json.availableFromDate,
+        totalRent: listing.json.totalRent,
+        url: listing.json.url
+      }
+    });
+  });
+});
+
+console.log('📨 Total messages to send:', messages.length);
+console.log('==================================================');
+
+return messages;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2976,
+        160
+      ],
+      "id": "8c31239d-cbd0-4031-a371-6ddbeb5f0368",
+      "name": "Prepare Messages"
+    }
+  ],
+  "connections": {
+    "Telegram Commands": {
+      "main": [
+        [
+          {
+            "node": "Parse Command",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Command": {
+      "main": [
+        [
+          {
+            "node": "Subscribe?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Unsubscribe?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Status?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Subscribe?": {
+      "main": [
+        [
+          {
+            "node": "Update DB --> Subscribe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unsubscribe?": {
+      "main": [
+        [
+          {
+            "node": "Update DB --> Unsubscribe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Status?": {
+      "main": [
+        [
+          {
+            "node": "Get Current Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Subscriber": {
+      "main": [
+        [
+          {
+            "node": "Send Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove Subscriber": {
+      "main": [
+        [
+          {
+            "node": "Send Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Status": {
+      "main": [
+        [
+          {
+            "node": "Send Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every 5 Seconds": {
+      "main": [
+        [
+          {
+            "node": "Fetch API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch API": {
+      "main": [
+        [
+          {
+            "node": "Search Listings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Listings": {
+      "main": [
+        [
+          {
+            "node": "Found?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Found?": {
+      "main": [
+        [
+          {
+            "node": "Get Current Notified List",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare for Subscribers": {
+      "main": [
+        [
+          {
+            "node": "Get All Subscribers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send to Subscribers": {
+      "main": [
+        []
+      ]
+    },
+    "Update DB --> Subscribe": {
+      "main": [
+        [
+          {
+            "node": "Add Subscriber",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update DB --> Unsubscribe": {
+      "main": [
+        [
+          {
+            "node": "Remove Subscriber",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Current Status": {
+      "main": [
+        [
+          {
+            "node": "Get Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check_If_New": {
+      "main": [
+        [
+          {
+            "node": "Is_New?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is_New?": {
+      "main": [
+        [
+          {
+            "node": "Insert_NewId_to_DB",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Insert_NewId_to_DB": {
+      "main": [
+        [
+          {
+            "node": "Prepare for Subscribers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Current Notified List": {
+      "main": [
+        [
+          {
+            "node": "Check_If_New",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get All Subscribers": {
+      "main": [
+        [
+          {
+            "node": "Prepare Messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Messages": {
+      "main": [
+        [
+          {
+            "node": "Send to Subscribers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
